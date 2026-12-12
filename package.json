@@ -1,6 +1,6 @@
 {
   "name": "slmp",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "SLMP - Simple Local Music Player: folders are playlists, with audio-reactive screensavers",
   "main": "src/main.js",
   "scripts": {
