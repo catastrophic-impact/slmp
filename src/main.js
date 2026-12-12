@@ -5,7 +5,7 @@
 // ==========================================
 // 1. IMPORTS, VARIABLES & CONSTANTS
 // ==========================================
-const { app, BrowserWindow, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, session } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
@@ -253,6 +253,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      spellcheck: false, // Spell-check would download a dictionary from Google
       // The main window feeds audio data to the screensaver, so it must keep
       // running at full speed while hidden behind or minimized under it.
       backgroundThrottling: false
@@ -424,7 +425,8 @@ ipcMain.handle('open-screensaver', (event, type, { fullscreen = false } = {}) =>
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      spellcheck: false
     }
   });
 
@@ -472,7 +474,15 @@ ipcMain.on('audio-data', (event, data) => {
 // No File/Edit/View menu bar on any window
 Menu.setApplicationMenu(null);
 
+// Send all Chromium network traffic to a proxy that does not exist, so nothing can leave the machine.
+// Chromium bypasses proxies for localhost by default, so the local media server keeps working.
+app.commandLine.appendSwitch('proxy-server', 'socks5://127.0.0.1:1');
+
+// Keep Electron's own data (cache, cookies, ...) next to the config, never in the user's home
+app.setPath('userData', path.join(path.dirname(getConfigPath()), 'slmp-data'));
+
 app.whenReady().then(async () => {
+  session.defaultSession.setSpellCheckerEnabled(false);
   readConfig();
   await startLocalServer();
   createWindow();
