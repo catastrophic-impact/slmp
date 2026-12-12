@@ -20,8 +20,8 @@ live visualizer right in the player bar.
   the mini visualizer. Switch back to the full player any time.
 - **Mini visualizer** in the player bar; click it to pick a screensaver or open
   it in a window or full screen.
-- **Seven screensavers:** Bars, Raindrops, Chaos, Journey, Space, Hungry and
-  Black Holes, most of them reacting to the music.
+- **Eight screensavers:** Bars, Raindrops, Chaos, Journey, Space, Hungry,
+  Black Holes and Water, most of them reacting to the music.
 - **Settings panel** (⚙) for everything, applied live. All settings live in a
   plain text `slmp.conf` you can also edit by hand.
 - Remembers your last folder, volume, shuffle, repeat and window mode.

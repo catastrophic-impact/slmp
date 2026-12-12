@@ -23,7 +23,8 @@ const SCREENSAVERS = [
   { id: 'journey', label: 'Journey' },
   { id: 'space', label: 'Space' },
   { id: 'hungry', label: 'Hungry' },
-  { id: 'blackholes', label: 'Black Holes' }
+  { id: 'blackholes', label: 'Black Holes' },
+  { id: 'water', label: 'Water' }
 ];
 
 const LAYOUT_HELP = [
@@ -281,6 +282,56 @@ const SECTIONS = [
     settings: [
       { key: 'blackholes.ball_count', type: 'int', default: '50', min: 10, max: 150, step: 1, label: 'Ball count', help: ['BALL COUNT: Balls spawned at the start of each round'] },
       ...ballColorSettings('blackholes', { cycle: 'each time the last ball explodes' })
+    ]
+  },
+  {
+    id: 'water',
+    title: 'Water',
+    header: 'WATER SCREENSAVER CONFIG',
+    settings: [
+      {
+        key: 'water.boats', type: 'int', default: '3', min: 1, max: 6, step: 1, label: 'Boats on screen',
+        help: ['BOATS: How many boats are on screen at once; when one sails off, a different boat (of 10 kinds, including a Titanic) takes its place']
+      },
+      {
+        key: 'water.toughness', type: 'int', default: '100', min: 0, max: 500, step: 5, label: 'Boat toughness (%)',
+        help: ['TOUGHNESS: Boats have hit points (bigger boats have more) and lose some when they land after a high toss; calm water heals slowly. At 0 HP a boat breaks in half and sinks. 100 = normal, higher = tougher, 0 = boats never sink']
+      },
+      {
+        key: 'water.partymode', type: 'int', default: '30', min: 0, max: 600, step: 1, label: 'Partymode (s)',
+        help: ['PARTYMODE: Every this many seconds the water drops flat and rises again with a new random layout / color mode (only the settings set to random change; 0 = off)']
+      },
+      {
+        key: 'water.layout', type: 'enum', default: 'random', options: ['lefthill', 'righthill', 'mountain', 'valley', 'random'], label: 'Layout',
+        help: ['LAYOUT: Visual spectrum mapping (lefthill, righthill, mountain, valley, or random)', ...LAYOUT_HELP]
+      },
+      {
+        key: 'water.mode', type: 'enum', default: 'gradient', label: 'Color mode',
+        options: ['single', 'gradient', 'single_random', 'gradient_random', 'shifting', 'random'],
+        help: [
+          'COLOR MODES:',
+          'single: Uses water.color1.',
+          'gradient: water.color2 at the surface fading to water.color1 in the deep.',
+          'single_random: Randomly chooses a solid single color.',
+          'gradient_random: Randomly chooses 2 colors for gradient on the water.',
+          'shifting: A new random color every water.shifting_interval seconds.',
+          'random: Pick single_random, gradient_random or shifting.'
+        ]
+      },
+      { key: 'water.color1', type: 'color', default: '(10,40,110)', label: 'Color 1', help: ['RGB color values'] },
+      { key: 'water.color2', type: 'color', default: '(30,160,220)', label: 'Color 2' },
+      {
+        key: 'water.shifting_interval', type: 'int', default: '8', min: 1, max: 60, step: 1, label: 'Shifting interval',
+        help: ['SHIFTING INTERVAL: Seconds between new colors in shifting mode']
+      },
+      {
+        key: 'water.smoothing', type: 'float', default: '0.15', min: 0.01, max: 1, step: 0.01, label: 'Wave smoothing',
+        help: ['WAVE SMOOTHING: How fast the water rises to audio peaks (lower = smoother, higher = more launches)']
+      },
+      {
+        key: 'water.falloff', type: 'float', default: '0.08', min: 0.01, max: 1, step: 0.01, label: 'Wave falloff',
+        help: ['WAVE FALLOFF: How fast the water drops back down']
+      }
     ]
   }
 ];

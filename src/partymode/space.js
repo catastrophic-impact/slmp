@@ -31,6 +31,27 @@ registerSaver('space', { label: 'Space', miniScale: 0.35, create: async (host) =
 			this.sparkleActive = false;
 			// Shrinks toward 0 as a black hole swallows it
 			this.squash = 1;
+			// Normal left-to-right speed, to return to after a black hole
+			this.drift = 0.2;
+			this.recovery = null;
+		}
+
+		// Ease size and velocity back to normal once the black hole is gone
+		startRecovery() {
+			const { x, y } = this.velocity;
+			if (this.squash === 1 && x === this.drift && y === 0) return;
+			this.recovery = { time: 0, x, y, squash: this.squash };
+		}
+
+		updateRecovery(deltaSeconds) {
+			const from = this.recovery;
+			from.time += deltaSeconds;
+			const t = Math.min(1, from.time / RECOVERY_TIME);
+			const eased = t * t * (3 - 2 * t);
+			this.velocity.x = from.x + (this.drift - from.x) * eased;
+			this.velocity.y = from.y * (1 - eased);
+			this.setSquash(from.squash + (1 - from.squash) * eased);
+			if (t >= 1) this.recovery = null;
 		}
 
 		setSquash(value) {
@@ -42,7 +63,9 @@ registerSaver('space', { label: 'Space', miniScale: 0.35, create: async (host) =
 		setupStar(pos, currentTimeSeconds) {
 			this.graphics.x = pos.x;
 			this.graphics.y = pos.y;
-			this.velocity = { x: randfRange(10.0, 30.0) * 0.01, y: 0 };
+			this.drift = randfRange(10.0, 30.0) * 0.01;
+			this.velocity = { x: this.drift, y: 0 };
+			this.recovery = null;
 			this.isStar = true;
 			this.isPlanet = false;
 			this.squash = 1;
@@ -71,7 +94,8 @@ registerSaver('space', { label: 'Space', miniScale: 0.35, create: async (host) =
 		setupPlanet(pos, currentTimeSeconds) {
 			this.graphics.x = pos.x;
 			this.graphics.y = pos.y;
-			this.velocity = { x: randfRange(30.0, 60.0) * 0.01, y: 0 };
+			this.drift = randfRange(30.0, 60.0) * 0.01;
+			this.velocity = { x: this.drift, y: 0 };
 			this.radius = randfRange(20.0, 90.0) * PLANET_SIZE_SCALE;
 			const c = palette.pick();
 			this.baseColor = { r: c.r / 255, g: c.g / 255, b: c.b / 255 };
@@ -84,6 +108,7 @@ registerSaver('space', { label: 'Space', miniScale: 0.35, create: async (host) =
 
 		// frameScale: 1.0 at 60fps; velocities are tuned in pixels per 60fps frame
 		updateMotion(deltaSeconds, frameScale) {
+			if (this.recovery) this.updateRecovery(deltaSeconds);
 			this.graphics.x += this.velocity.x * frameScale;
 			this.graphics.y += this.velocity.y * frameScale;
 
@@ -136,6 +161,7 @@ registerSaver('space', { label: 'Space', miniScale: 0.35, create: async (host) =
 	const BH_MAX_STRENGTH = cfg.num(config, 'space.blackhole_strength', 5);
 	const BH_FORM_TIME = 2.5;
 	const BH_COLLAPSE_TIME = 0.8;
+	const RECOVERY_TIME = 2.0;
 
 	class BlackHole {
 		constructor(pos) {
@@ -365,6 +391,7 @@ registerSaver('space', { label: 'Space', miniScale: 0.35, create: async (host) =
 		if (blackHole && !blackHole.update(deltaSeconds)) {
 			blackHole.destroy();
 			blackHole = null;
+			for (const obj of objects) obj.startRecovery();
 			blackHoleTimer = randfRange(0.5, 1.5) * BH_FREQUENCY;
 		}
 

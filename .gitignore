@@ -7,6 +7,9 @@ dist/
 slmp.conf
 
 # Dev-only (notes, change log, local release staging)
+CLAUDE.md
 DEVNOTES.md
+devnotes/
 changes.txt
 release/
+test.sh
